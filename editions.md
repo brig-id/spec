@@ -181,9 +181,9 @@ The built-in listener speaks TLS 1.3 only, in both modes.
 
 ## 4. forest: several nodes
 
-**Status:** built ahead of step 3, which asked for its design only: the server, an image
-and a compose file ([`forest.md`](forest.md) says what of it is). Not built: the Helm
-chart, the load test, a rotation of the master key without interruption.
+**Status:** built ahead of step 3, which asked for its design only: the server, an image,
+a compose file and a Helm chart ([`forest.md`](forest.md) says what of it is). Not built:
+the load test, a rotation of the master key without interruption.
 
 forest runs several nodes that hold no state, on a PostgreSQL database the operator
 provides. It has its own document: what leaves a node's memory, where it goes and

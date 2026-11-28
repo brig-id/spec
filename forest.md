@@ -6,8 +6,8 @@
 > [`editions.md`](editions.md) §2. Statuses are explained in the [README](README.md).
 
 The server is built, and each section says what of it is: the nodes, their state in
-PostgreSQL, the initialisation, updates, the import of a smaller edition, an image and a
-compose file. Not built: the Helm chart, the load test, a rotation of the master key
+PostgreSQL, the initialisation, updates, the import of a smaller edition, an image, a
+compose file and a Helm chart. Not built: the load test, a rotation of the master key
 without interruption. A section marked *decided* is a commitment about the design; a
 section marked *open* says what is not settled, and why. The code is in `core`
 (`brigid-server/src/nodes.rs`, `brigid-store/src/nodes.rs`, `kept.rs`, `import.rs`) and in
@@ -357,8 +357,10 @@ a passkey in a real browser (`server-forest`, `tests/deploy/`).
 
 ## 8. What is delivered
 
-**Status:** the image, the compose file and the integration guide are built. The Helm
-chart is decided — step 3, not built.
+**Status:** built: the image, the compose file, the Helm chart and the integration guide.
+The chart is installed in a cluster at each change of `server-forest` (installed, updated,
+a node deleted); it is not tried there with a real ingress, a network plugin that enforces
+policies or a metrics collector, which are the cluster's.
 
 - **An image**: the server as one static executable in a minimal image, like grove's, with
   the interface inside. It runs as a user without privileges and writes nothing to disk.
@@ -372,7 +374,8 @@ chart is decided — step 3, not built.
   disruption budget), the initialisation job before each installation and update, the
   service, and as options the route through the ingress, a network policy that lets nodes
   reach the database and nothing else, and what a metrics collector needs. The chart
-  creates no database and no secret.
+  creates no database and no secret. A release carries it, packaged at the release's
+  version: its default image is that release's.
 - **An integration guide**: what to provide (the database and its two roles, the key, the
   name), what stands in front (TLS, the header, readiness, the global rate limit), updates,
   what to watch. Its sizes and the values of the rate limit come from the load test (§10).
