@@ -120,10 +120,12 @@ master key does not give them. They are never written to a file.
   separate quotas: the WebAuthn ceremonies (register, login, add-passkey
   finish), open to anyone, 20 req/min in bursts of 5; the routes that need a
   session (`/auth/session*`, `/auth/passkeys*`, `/account/*`), 60 req/min in
-  bursts of 30. Behind a reverse proxy the client IP is read from
-  `X-Forwarded-For`, which requires `security.trust_forwarded_for = true`;
-  without it every request carries the proxy's address and all clients share
-  the same quotas.
+  bursts of 30. An IPv6 client is counted as its /64, which is what one
+  subscriber is given: counted by whole address, it would pass every limit by
+  changing address at each request. Behind a reverse proxy the client IP is
+  read from `X-Forwarded-For`, which requires
+  `security.trust_forwarded_for = true`; without it every request carries the
+  proxy's address and all clients share the same quotas.
 - **Mitigation:** WebAuthn RP ID strict (no wildcard); signature counter verified on every login.
 - **Mitigation:** challenges are single-use and expire (TTL enforced in `brigid-webauthn`).
 

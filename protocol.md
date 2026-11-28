@@ -300,8 +300,15 @@ television) is not covered: the device flow (RFC 8628) is *decided — after v1*
 the cloud metadata address), checked on the address actually connected to; redirects not
 followed; `Accept: application/json`; at most 5 KiB read, ten seconds. A valid document is
 cached for the duration its HTTP headers give, bounded to between five minutes and one day,
-and kept while a refresh fails; an error or an invalid document is never cached. The same
-rules apply to `jwks_uri`, `logo_uri` excepted: the logo is not fetched by the server.
+and kept while a refresh fails. `/authorize` and `/token` make the server read, and both are
+open to anyone, so: a read that failed or gave an invalid document is not tried again for a
+minute (nothing else of it is kept), and at most 16 reads run at once. The same rules apply
+to `jwks_uri`, `logo_uri` excepted: the logo is not fetched by the server.
+
+**What the server keeps.** Reading a document writes nothing. The client enters the
+database when a signed-in person answers one of its requests, and its document is brought
+up to date at each answer after that: the database, and the administrator's list of
+applications, hold the clients people of this server signed in to, and no other.
 
 **What people see.** `client_name` and `logo_uri` are declared by the client, so anyone can
 write "Example Bank" in them. The linking page shows the **host of the `client_id`** first
@@ -524,7 +531,9 @@ before anyone is signed in: `{ "sign_up": true | false, "policy": "open" | "invi
 "closed", "edition": "seedling", "version": "0.7.1" }`. `sign_up` says whether anyone can
 create an account without a link, `policy` which of the three policies applies, `edition`
 and `version` what runs ([`model.md`](model.md) §7; null from a program that declared
-none). Same origin only.
+none). Same origin only. It needs no session, so anyone can read which version a server
+runs: the interface shows it, and a server that is behind can be found this way. That is
+accepted; what protects a server is being up to date, not hiding its version.
 
 The server publishes no DID document: `/.well-known/did.json` repeated the key that the
 JWKS publishes and nothing read it, so it was removed. A relying party finds a server
