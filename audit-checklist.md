@@ -45,13 +45,15 @@ This audit covers:
       stable cross-RP user identifier?
   - *Check `sub`:* [`brigid-oidc/src/token.rs`](https://github.com/brig-id/core/blob/main/crates/brigid-oidc/src/token.rs) — `Claims::sub` must equal `vsid.to_string()`.
   - *Check every other claim in the issued token (`iss`, `aud`, `exp`,
-    `iat`, `jti`, `server`, `alias_type`, plus any future additions):*
-    none of them may carry a stable user-identifying value. In particular,
-    the schema documented in `protocol.md` §5 MUST NOT contain a raw
-    `did:web:<server>:u:<username>` (or equivalent) in any field — a stable
-    DID anywhere in the token defeats the pairwise-`sub` privacy property.
-    `iss` and `server` are issuer-side and therefore safe; everything else
-    must be either opaque (`sub` = VSID) or random (`jti` = UUID v4).
+    `iat`, `auth_time`, `nonce`, `jti`, plus any future additions):* none of
+    them may carry a stable user-identifying value. In particular, no field
+    may hold the account's or the identity's own identifier (a UUID, a
+    username): a stable value anywhere in the token defeats the
+    pairwise-`sub` privacy property. `iss` is issuer-side and therefore
+    safe; `nonce` is the relying party's; everything else must be either
+    opaque (`sub` = VSID) or random (`jti` = UUID v4). The attributes
+    (`email`, `given_name`…) are there only when the person accepted to
+    share them with that relying party (`protocol.md` §6).
 - [ ] Is a signed-out session rejected afterwards, also after a restart?
   - *Check:* core integration test `cookie_session_check_sign_out_and_same_origin`; the
     session row is deleted at sign-out.

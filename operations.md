@@ -333,12 +333,12 @@ upgrades the database it finds.
 
 ### How releases and updates are produced
 
-**Status:** decided — step 1; in place since 2026-11-27. From 2026-11-25 to that day every
-repository released on its own (release-please, a release pull request per repository), and
-a release of crypto, the core or the interface was carried to the servers by an update pull
-request: a change that crossed repositories took a chain of releases to reach a server, most
-of them with nothing in them. Before that, a release was three manual edits that had to
-agree (the manifest's version, the changelog, the tag).
+**Status:** decided — step 1; in place since 2026-11-27.
+
+One release at a time, of a server, asked for by hand. The alternative, each repository
+releasing on its own and an update pull request carrying each release to the servers, makes
+a change that crosses repositories take a chain of releases to reach a server, most of them
+with nothing in them.
 
 - **Only the servers are released**, by a semver tag `vX.Y.Z` on a commit of `main`. The
   cryptography library, the core and the interface are what a server is built from; they
