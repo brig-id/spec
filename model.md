@@ -364,8 +364,8 @@ address, can make it store. Three limits, the same in every edition:
   needs the address; the server keeps a hash of it, not the address, and deletes it after
   a day. An address alone is quickly found again from its hash by trying them all: the
   hash is keyed with a secret of the server, so that a copy of the database does not give
-  it back. Behind a proxy the address is the one the proxy forwards, as for the rate limits
-  ([`security-model.md`](security-model.md) §4.2).
+  it back. Behind a proxy the address is the one the proxy forwards, and an IPv6 address
+  counts as its /64, as for the rate limits ([`security-model.md`](security-model.md) §4.2).
 - These limits are not a ceiling on the size of a server ([`editions.md`](editions.md) §2,
   "Sizes"): they bound one account and one address, never the number of accounts.
 - **Recommended values per edition** are to come from measurements of sign-in and sign-up
