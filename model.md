@@ -143,24 +143,31 @@ and one the identity does not have are both simply not in the answer.
 ## 5. The linking page
 
 **Status:** built: the choice of the identity (step 1) and attributes (step 2, core#91,
-app#55).
+app#55), in the form below since app#108.
 
-When an application sends a person to brig·id, one page links an identity to it.
+When an application sends a person to brig·id, one page links an identity to it, in two
+steps on the same page.
 
-- It shows the application's registered name and the account's identities. The identity
-  last presented to that application is preselected; with several identities and none
-  remembered, nothing is selected for the person.
-- It says what the application will receive.
-- **From step 2**, when the application asks for attributes: each one is listed **with the
-  value that would be sent**, marked required or optional. No box is ticked in advance. An
-  optional attribute can be refused and the sign-in continues; refusing a required one stops
-  it. What the identity does not have is shown as such, with a field to put it on the
-  identity from there; adding a value shares nothing by itself.
+- **First the identity, and nothing else.** The page shows the application's name and the
+  account's identities. **None is chosen for the person**: not the one last presented to
+  that application, not the only one the account has. Nothing an identity holds is shown
+  before the person picks it; they can go back and pick another.
+- **Then what that identity would give**, each attribute **with the value that would be
+  sent**, in two groups:
+  - what the application **needs** (required): shown, and always sent. It is not a choice:
+    the way not to give it is to refuse the sign-in, or to choose another identity;
+  - what it **would like** (optional): each with a switch, **on unless the person turned it
+    off**, now or at an earlier sign-in to that application.
+- What the identity does not have is shown as such, with a field to put it on the identity
+  from there. A required attribute that is missing stops the sign-in, and the page says so
+  just above the button; an optional one, once added, is shared like the others.
+- The button that continues names the identity; a second one refuses and goes back to the
+  application. Before them, the page says on request what the application will know: what
+  is shown as shared and nothing else of the account, and an identifier made for that
+  application alone.
 - What was decided is remembered per identity and per application, **with the value**: the
-  person accepted a value, not a field name. At a later request the attributes accepted come
-  already ticked, the ones refused stay unticked, and both say so. One more attribute, or a
-  changed value, waits for an answer again: an acceptance of an earlier value counts for
-  nothing.
+  person accepted a value, not a field name. At a later request an optional attribute they
+  refused stays off; everything else is shown again, with today's value, before it is sent.
 - The page is shown at every sign-in that allows one, as it already was for the choice of
   the identity. A request that asked for no page at all succeeds only when everything asked
   is already settled: accepted with today's value, or optional and refused or absent.
