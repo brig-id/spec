@@ -18,7 +18,7 @@ passkey only. The account is private; websites meet an identity the person chose
 website receives a different identifier, so identities cannot be linked.
 
 - Website: <https://brig.id>
-- Source: <https://github.com/brig-id> — `crypto`, `core`, `app`, `server-leaf`
+- Source: <https://github.com/brig-id> — `crypto`, `core`, `app`, `server-seedling`
 - Specification for auditors: <https://github.com/brig-id/spec>
 - Licence: AGPL-3.0-or-later (the cryptography library: LGPL-3.0-or-later)
 - Languages: Rust (server, about `[N]` lines), TypeScript (interface, Qwik)
@@ -50,7 +50,7 @@ audited completely, and it is meant to be run by people who cannot audit it them
 | `core` — OpenID Connect | Authorization Code flow, PKCE, client registration, the token endpoint, signing keys and rotation |
 | `core` — identifiers | Derivation of the per-site identifier; that two identities cannot be linked by a website or by two colluding websites |
 | `core` — storage | That a copy of the database reveals no secret; master key rotation |
-| `server-leaf` | Configuration, built-in TLS, headers and Content Security Policy, rate limits, the embedded interface |
+| `core` — the server | Configuration, built-in TLS, headers and Content Security Policy, rate limits, the embedded interface (`brigid-server`, which the three editions run) |
 | `app` | The sign-in pages: script loaded, handling of the passkey ceremony |
 
 Out of scope: the operating system and the network of whoever runs it.

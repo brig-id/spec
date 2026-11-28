@@ -33,7 +33,7 @@ brig·id: a self-hosted sign-in server with passkeys only and unlinkable identit
 ## Project website and repositories
 
 - <https://brig.id>
-- <https://github.com/brig-id> (`crypto`, `core`, `app`, `server-leaf`, `spec`)
+- <https://github.com/brig-id> (`crypto`, `core`, `app`, `server-seedling`, `server-grove`, `server-forest`, `spec`)
 - Specification and decision records: <https://github.com/brig-id/spec>
 
 ## Abstract — summary of the project and expected results (1,000 characters)
