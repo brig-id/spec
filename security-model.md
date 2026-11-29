@@ -387,12 +387,101 @@ The interface is served by the operator. End-to-end encryption in a web page rai
 of spying from "read a table" to "ship a modified page", which leaves traces. It is not a
 defence against an operator determined to cheat, and brig·id does not say that it is.
 
-### To settle with the prototype
+### Formats and derivations
 
-Whether PRF is evaluated at creation or needs a first sign-in, per authenticator; the
-derivations and the format of a wrapped key; how existing accounts move; what the server can
-still validate (lengths, not contents); pictures as encrypted blobs; how a person is told,
-before creating a passkey, that their device cannot be used.
+*Proposed — step 2, for the owner's review.* Prototype: `brig-id/lab`, `src/prf/keys.ts` and
+`src/prf/recovery.ts` (WebCrypto only, unit-tested, and run end to end with Chrome's virtual
+authenticator). The prototype writes version `0x00` and info strings of its own, so that
+nothing it made is ever read as the product's. Nothing here is built in the product yet
+(brig-id/core#95, brig-id/app#60).
+
+**The PRF input.** Sign-in is discoverable: the browser does not know which passkey will
+answer before it answers. Every passkey is therefore evaluated with the same input,
+`prf.eval.first = UTF-8("brigid-data-key-v1")`. WebAuthn hashes it with its own prefix before
+the authenticator sees it, and the output differs for every passkey. A later version of the
+input is read with `evalByCredential` at the passkey's next sign-in, and its key wrapped again.
+
+**The data key.** 256 random bits per account, drawn by the browser (`AES-GCM`, 256). It
+encrypts every field below and never leaves the browser in clear.
+
+| Value | Derivation or layout |
+| --- | --- |
+| Key wrapping key of a passkey | `HKDF-SHA-256(ikm = PRF output (32 bytes), salt = empty, info = "brigid-prf-wrapping-key-v1")`, an AES-256-GCM key |
+| Wrapped data key | `0x01 ‖ iv (12) ‖ AES-256-GCM(raw data key, aad = credential id)`: 61 bytes. One per passkey |
+| Wrapped data key, recovery | the same, wrapped by the recovery code's key, `aad = "brigid-recovery"`. One per account |
+| Encrypted field | `0x01 ‖ iv (12) ‖ AES-256-GCM(UTF-8 value, aad = field name ‖ 0x00 ‖ identity id)` |
+
+The leading byte is the format version. The additional data stops a server from moving a stored
+value elsewhere without it failing to decrypt: a wrapped key to another passkey, a field to
+another field or to another identity. The 96-bit IVs are random; one account encrypts far
+fewer than the 2³² values per key after which a random IV must not be used with AES-GCM.
+
+Every passkey's copy and the recovery copy give the same data key back. A session holds the
+data key in the page's memory, never in storage, and wraps it for a passkey added or a new
+recovery code. Signing out, or closing the page, forgets it.
+
+**The recovery code, made in the browser.** Today the server draws the code (§7 of
+[`protocol.md`](protocol.md)), and so could keep what decrypts. With end-to-end encryption the
+browser draws it, in the same layout: recovery id (8 bytes) ‖ secret (16) ‖ check byte (1), 40
+base32 characters. The check byte becomes the first byte of
+`SHA-256("brigid-recovery-check-v2" ‖ id ‖ secret)`: WebCrypto has no SHA-3. From the secret:
+
+| Value | Derivation | Where it goes |
+| --- | --- | --- |
+| Proof | `HKDF-SHA-256(ikm = secret, salt = empty, info = "brigid-recovery-proof-v1")`, 32 bytes | sent with the recovery id; the server stores its verifier, `HKDF-SHA3-256(ikm = proof, info = "brigid-recovery-verifier-v1")`, as it does for the secret today |
+| Wrapping key | `HKDF-SHA-256(ikm = secret, salt = empty, info = "brigid-recovery-wrapping-key-v1")` | never sent; unwraps the recovery copy of the data key |
+
+The two are independent outputs of HKDF over 128 random bits the server never sees: holding
+the proof and its verifier, it can compute neither the secret nor the wrapping key.
+
+**PRF at creation, or at a first sign-in.** Some authenticators say at creation that PRF is
+enabled and give the output only at a sign-in. Enrolment is therefore: create the passkey with
+`prf.eval`; when no output came, sign in at once with that passkey alone
+(`allowCredentials`); then send the server the passkey and its wrapped copy together. The
+server stores a passkey only with its wrapped copy. A passkey that gave no output after both is
+refused, and the interface asks the device to forget it where it can
+(`PublicKeyCredential.signalUnknownCredential`). The measurements below say which
+authenticators need the second step.
+
+**What the server still checks.** Lengths, version bytes and the shape of a wrapped key, never
+contents: a wrapped key is 61 bytes and starts with `0x01`; an encrypted field is at most
+`1 + 12 + max + 16` bytes, where `max` is the field's limit in UTF-8 bytes. Whether a label is
+empty or valid UTF-8 is the browser's to check.
+
+**Pictures.** An identity's picture (brig-id/core#136) is an encrypted field like the others,
+`identity.picture`, holding the image's bytes; its size limit is checked on the ciphertext.
+
+**Telling someone before they create a passkey.** Where
+`PublicKeyCredential.getClientCapabilities()` reports `extension:prf` as `false`, the
+interface says before the ceremony that this device cannot hold a brig·id passkey, and why.
+Where it is absent or `true`, the ceremony runs and a refusal is explained after it.
+
+**Accounts made before end-to-end encryption.** Their labels and attributes are stored readable
+by the server, and their recovery code was drawn by the server. At the first sign-in with a
+passkey that gives a PRF output, the browser:
+
+1. receives the account's labels and attributes in clear, one last time;
+2. draws the data key, encrypts every field, wraps the key for this passkey;
+3. draws a new recovery code and shows it: the old one was known to the server;
+4. sends everything; the server replaces the readable values, the old code's verifier and the
+   passkey's missing copy in one transaction, and keeps no readable value.
+
+The account's other passkeys have no wrapped copy yet. At their next sign-in the interface asks
+once for the recovery code, unwraps the data key with it and wraps it for that passkey. A
+passkey that cannot give a PRF output is removed at the migration; the person is told which.
+Until the migration, the account works as before and the interface says that it is not yet
+protected end to end. Whether a server sets a date after which a non-migrated account is
+refused is the owner's decision; this design does not need one.
+
+### Measured support
+
+*To fill — step 2.* One line per device from `lab.brig.id/prf/`. The rule "only passkeys that
+can do it" is enforced once this table agrees with the matrix above; if the exclusion is much
+wider, the rule goes back to the owner first.
+
+| Date | Device and system | Browser | Authenticator | PRF at creation | PRF at sign-in, stable |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
 
 ---
 

@@ -484,9 +484,14 @@ Shown as 40 base32 characters in groups of four.
   page is told so (`needs_recovery_code`) and shown nothing of the account. Its session,
   its passkeys and the code itself stay open. There is no endpoint that removes a code.
 
-*Decided — step 3:* with end-to-end encryption the code is split in the browser into a part
-that proves, sent to the server, and a part that decrypts, never sent
-([`security-model.md`](security-model.md) §7).
+*Decided — step 3, formats proposed:* with end-to-end encryption the browser draws the code
+and splits it into a proof, sent to the server, and a key that unwraps the data key, never
+sent ([`security-model.md`](security-model.md) §7, "Formats and derivations"). The layout
+above stays; the check byte moves to SHA-256 (`brigid-recovery-check-v2`), the server stores
+the verifier of the proof instead of the verifier of the secret, and `POST
+/account/recovery-code` receives the recovery id, the proof and the wrapped data key instead
+of returning a code. The flow of recovery is unchanged, except that `/auth/recovery/begin`
+receives the recovery id and the proof, never the code.
 
 *Reference:* `brigid-identity/src/recovery.rs`; `brigid-api/src/routes/recovery.rs`.
 
