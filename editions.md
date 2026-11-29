@@ -105,6 +105,23 @@ Internal rule: **each edition is tested at ten times the top of its intended ran
 A load test fills a server to its maximum, then holds the peak for an hour with a sign-in at
 the 95th percentile under 300 ms, on a stated machine.
 
+**Measured — 2026-11-29** (`brigid-bench`, brig-id/core; machine and full reports in its
+`docs/load-test.md`). The server held to processors of a recent laptop, the bench beside it:
+
+| | Server | Filled to | Peak held | Sign-in at the 95th percentile | Failed |
+| --- | --- | --- | --- | --- | --- |
+| seedling | one processor | 100 accounts, 1,000 identities | 0.3 per second, one hour | 20 ms | 0 of 1,081 |
+| grove | two processors | 10,000 accounts, 100,000 identities | 30 per second | **not held** with `synchronous = FULL` (p95 29.9 s); 7.5 ms with `NORMAL` (10 minutes) | 16,297 of 108,001; 0 of 18,001 |
+| forest | | | | not measured yet | |
+
+The first runs found that a server on SQLite failed under a few concurrent sign-ups
+("database is locked"); the store now opens the file in WAL mode and its write transactions
+begin immediately (brig-id/core#151). On the disk of that machine (3 ms per `fsync`) grove's
+peak needs more commits a second than `synchronous = FULL` allows: either SQLite's
+recommended `NORMAL` in WAL mode, which can lose the last fraction of a second after a power
+cut, or fewer commits per sign-in. That choice is open. A board of the Raspberry Pi class is
+not measured yet.
+
 - **The public site shows no ranges and no test figures.** It names the situation each
   edition is for (oneself or a family, a community, a company), with at most one example of
   size each.
@@ -128,10 +145,17 @@ command, [`operations.md`](operations.md) §7):
 | `passkeys_per_account` | 10 | 50 |
 | `sign_ups_per_ip_per_day` | 5 | 1,000 |
 
-The defaults are the same for seedling and grove today. **Recommended values per edition**
-will come from measuring sign-in and sign-up on small machines, against the sizes above;
-the administration page will show them next to each limit. Until that measurement exists,
-no edition has values of its own.
+The defaults are the same for seedling and grove. **Recommended values per edition:
+measured, and the same** (2026-11-29, proposed). An account at the maxima, 200 identities and
+50 passkeys, signs in at 10.5 ms at the 95th percentile on one processor, against 20 ms for
+an ordinary account under the peak: the maxima cost nothing a server notices. A sign-up is
+the costliest request (each of its commits waits for the disk), and 14 per second still
+went through on one processor; 1,000 a day from one address would be one every
+86 seconds. The rate limit of the ceremonies (5 in a burst per address) already stops a
+burst long before `sign_ups_per_ip_per_day` does. So performance gives no edition a reason
+for other values: what to allow is a choice about abuse, not about load, and the defaults
+above are the recommended values of both editions. The administration page shows each
+default and maximum already; it needs no third figure.
 
 ---
 
