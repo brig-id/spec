@@ -47,11 +47,13 @@ The order of work is not here: it is tracked as issues, in the
 | --- | --- |
 | **Account** | A person's private way in: passkeys, a recovery code, nothing that describes them. No application ever sees it |
 | **Identity** | What a person presents to the outside. An account has several |
-| **Label** | The name, icon and description of an identity: for the person only |
+| **Label** | The name, icon, colour and description of an identity: for the person, except the name, icon and colour shown to a multi-identity service |
 | **Attribute** | Information about the person carried by an identity, shared with an application only after acceptance |
 | **Application** | What an identity signs in to through brig·id: a website, a mobile or desktop application. The protocol documents say *relying party* |
 | **Used by** / **Connected to** | The two directions of an identity's links: what uses it (applications, sessions), and what it uses (services, providers) |
 | **VSID** | Virtual Stable Identifier: the identifier an application receives, one per identity and per application |
+| **Multi-identity service** | An application that sees several of a person's identities together, when its server allows it and the person ticks them. Any other application is *normal*: it sees one |
+| **Projection** | What one multi-identity service sees: the identities the person associated with it, each with its name, icon and colour there, under an identifier of its own (PSID) |
 | **Server** | One installation of brig·id, on one domain, in one of three editions: seedling, grove, forest |
 
 ## Earlier references

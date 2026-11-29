@@ -299,9 +299,14 @@ These invariants are enforced in code and must be verified by auditors:
 These hold by decision and are not enforced by the code described here. Each joins the list
 above, with its reference and its test, when it is implemented.
 
-- **Labels never leave:** an identity's name and icon are never sent to a relying party
-  ([`model.md`](model.md) §2). *Built: the tests of the token assert its whole content, and
-  the demonstration site's end-to-end suite reads what an application receives.*
+- **Labels never leave without the person:** an identity's name, icon and colour are sent
+  only to a multi-identity service, only for the identities the person ticked for it, and
+  the description never ([`model.md`](model.md) §2, §4). *Built for normal relying parties:
+  the tests of the token assert its whole content, and the demonstration site's end-to-end
+  suite reads what an application receives. Decided — step 2 for projections.*
+- **A projection links nothing elsewhere:** its identifier is different at every relying
+  party and derived from nothing an account holds ([`protocol.md`](protocol.md) §2); a
+  server shows several identities together only to the services its operator allows.
 - **No link across servers** (§8).
 - **What describes a person is unreadable to the operator**, and only passkeys that make
   this possible are accepted (§7).
@@ -549,6 +554,26 @@ about an entity:
   operator chooses to follow it, follow another list, or none (`protocol.md` §6, the
   policies `open` and `listed`). A list is read periodically and applied; it is never a
   condition for a server to work.
+- **About multi-identity services**, for servers. *Decided — step 2.* An allow list and a
+  block list of the services that may receive a projection ([`model.md`](model.md) §4).
+  A service that receives one learns that several identities are one person, so a server
+  offers it only to the services its operator allows; these lists spare an operator from
+  judging each service alone. A server follows them in one of three ways, asked at its
+  installation and changed from the administration:
+
+  | Mode | What the server does |
+  |---|---|
+  | **Automatic** | Applies the lists as they change: a service added is allowed, a service blocked is refused at its next sign-in |
+  | **Suggestions** | Shows the lists to the administrator, who accepts or refuses each service one by one |
+  | **Ignored** | Reads nothing; the administrator decides alone |
+
+  Four rules hold in every mode. The lists are **signed** and the server checks the
+  signature against the project's key, which it carries; an unsigned or wrongly signed list
+  is refused. They live in a **public repository**, each entry added by a reviewed change that
+  states the criterion it meets, so that anyone, other services included, can see why
+  a service is on it. **The operator's own choice always wins** over a list, both ways. A
+  service is named by its **exact `client_id`**, so a look-alike address gains nothing.
+  When the lists cannot be read, the server keeps its last valid copy and goes on working.
 
 Following a list is always the operator's or the relying party's choice, never a default
 that a server cannot leave: the project must not become the place every server depends on.
