@@ -68,6 +68,34 @@ unambiguous. `v2` keeps it apart from the earlier construction, whose input was 
 *Reference implementation:* [`brigid-identity/src/vsid.rs`](https://github.com/brig-id/core/blob/main/crates/brigid-identity/src/vsid.rs) — `identity_vsid()`, tests `deterministic`, `different_client_different_vsid`, `different_identity_different_vsid`, `client_id_is_length_prefixed`, `known_answer`;
 [`brigid-store/src/store.rs`](https://github.com/brig-id/core/blob/main/crates/brigid-store/src/store.rs) — `vsid_secret()`
 
+### The identifier of a projection
+
+**Status:** decided — step 2.
+
+A projection ([`model.md`](model.md) §4) has a UUID of its own, random, made when the person
+first shows identities together to a service. What the service receives is derived from it
+in the same way, under another label:
+
+```
+PSID = HKDF-SHA3-256(
+    ikm  = vsid_secret,
+    salt = none,
+    info = "brigid-projection-v1" ||
+           projection_uuid (16 bytes) ||
+           u32_be(len(client_id)) || client_id
+)[..32]
+→ encoded as unpadded base64url (43 chars)
+```
+
+- A projection belongs to one client, so its PSID exists at one relying party only; the
+  derivation keeps the stored UUID out of what is sent, as for identities.
+- The input is never an account, nor the identities it holds: adding or removing an
+  identity changes no PSID, and two services shown the same identities receive unrelated
+  PSIDs.
+- Each identity of the projection is sent with its ordinary VSID at that relying party.
+- A projection withdrawn is forgotten; one made again later has a new UUID and a new PSID.
+  The VSIDs of its identities have not changed, so the service can find them again.
+
 ---
 
 ## 3. Passkey Registration
@@ -223,7 +251,10 @@ exact `redirect_uris` it may use (`https`, or `http` on the loopback host for de
 | Public | None: PKCE alone ties the client to the code |
 
 A registration also lists the **attributes** the relying party may ask for, each one
-required or optional ([`model.md`](model.md) §4); none by default.
+required or optional ([`model.md`](model.md) §4); none by default. *Decided — step 2:* it
+also says whether the relying party is a **multi-identity service** (off by default), and
+may give the address of its settings (the management link). Both are set by the
+administrator.
 
 Registration stays, for an operator's own applications and for development on a local
 server. An application meant for the people of *any* server describes itself instead (next
@@ -254,7 +285,9 @@ server that allows it accepts that client with no step on the server's side.
   "scope": "openid email",
   "token_endpoint_auth_method": "private_key_jwt",
   "jwks_uri": "https://shop.example/jwks.json",
-  "brigid_attributes": { "email": "required", "given_name": "optional" }
+  "brigid_attributes": { "email": "required", "given_name": "optional" },
+  "brigid_multi_identity": true,
+  "brigid_manage_uri": "https://shop.example/settings"
 }
 ```
 
@@ -316,6 +349,13 @@ and always; the name only beside it, never instead; the logo only for a client t
 trusts. `brigid_attributes` is an extension field (RFC 7591 §2 allows them): what the client
 asks for, each attribute required or optional. The operator can cap it; the person accepts
 or refuses it, as for a registered client.
+
+**Multi-identity and the management link.** *Decided — step 2.* Two more extension fields.
+`brigid_multi_identity: true` asks to receive a projection ([`model.md`](model.md) §4); the
+server grants it only under its operator's setting (off, approved services, all), and
+otherwise treats the client as a normal one. `brigid_manage_uri` is the address of the
+client's own settings, `https` and on the origin of the `client_id`; the account's pages
+link to it and the server never fetches it.
 
 **The operator's policy**, one setting:
 
@@ -380,6 +420,21 @@ from what was recorded, never from the body of the answer.
 A request is answered once. The answer is the address to send the browser to: the redirect
 URI with `code`, `state` and `iss`.
 
+*Decided — step 2:* for a multi-identity service the page answers with `POST …/approve
+{ identities: [{ identity_id, attributes }] }`: one entry per identity ticked, at least one,
+each settled like a single identity. The server records the projection, creating it the
+first time; an identity left out of the list is removed from it. `silent` succeeds only if
+the projection exists and every attribute of each of its identities is settled. The
+appearance an identity has for that service is set from the account's pages, not from this
+endpoint.
+
+| Endpoint (account session) | Effect |
+|---|---|
+| `GET /account/projections` | The account's projections: the service, since when, its identities with their appearance there |
+| `PUT /account/projections/{client_id}/identities/{identity_id}` | Adds an identity, or changes its name, icon or colour for that service; an empty field means as in brig·id |
+| `DELETE …/identities/{identity_id}` | Removes an identity from the projection |
+| `DELETE /account/projections/{client_id}` | Withdraws the projection and everything recorded for that service |
+
 ### `POST /token`
 
 - The client authenticates (table above). An unknown client and a wrong secret get the same
@@ -419,6 +474,30 @@ as the claims of their names (`given_name`, `family_name`, `preferred_username`,
 `locale`, `zoneinfo`), and `email_verified: false` with `email`. **An identity's label (its
 name, icon and description) has no claim**: a test shares every attribute and looks for the
 label in everything sent to the relying party.
+
+**For a multi-identity service.** *Decided — step 2.* `sub` is the PSID of the projection
+(§2), and one claim lists its identities:
+
+```json
+{
+  "sub": "<psid>",
+  "brigid_identities": [
+    {
+      "sub": "<vsid of this identity here>",
+      "name": "Maison",
+      "icon": "icon:ph:leaf",
+      "color": "amber",
+      "given_name": "Ada"
+    }
+  ]
+}
+```
+
+Each entry holds the identity's VSID at this relying party, its appearance there (the one
+set for this service, or else its own name, icon and colour) and the attributes accepted
+for that identity, under the same names as above. The description never appears. The
+test for normal clients still holds for them; a test for this one asserts that only the
+identities of the projection, and only these fields, are sent.
 
 | Choice | Why |
 |---|---|

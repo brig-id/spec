@@ -38,18 +38,23 @@ to an application.
 
 An identity is what a person presents to the outside. It belongs to exactly one account, and
 an account has several. Two identities of one account cannot be told to be the same person
-by what brig·id gives out ([`protocol.md`](protocol.md) §2).
+by what brig·id gives out ([`protocol.md`](protocol.md) §2), except to a multi-identity
+service the person showed them to together (§4).
 
 | Part | What it is | Who sees it |
 | --- | --- | --- |
 | **Identifier** | A UUID, immutable. The VSID an application receives is derived from it | The server |
-| **Label** | A name (required), an icon (required), a description (optional) | The person only. **No application ever receives a label** |
+| **Label** | A name (required), an icon (required), a colour (required), a description (optional) | The person. **An application never receives a label**, except the name, icon and colour of the identities the person associated with a multi-identity service (§4), never the description |
 | **Attributes** | Information about the person, optional (§3) | An application, after acceptance (§5) |
 
 - The **name** is a display name: not a way to sign in, and not unique.
 - The **icon** is a reference into the icon library of the interface, stored as text:
   `icon:ph:<name>`, the name of an icon of the Phosphor set
   ([`interface.md`](interface.md) §4). The server checks its shape only.
+- The **colour** is one of the six the interface draws identities in (`amber`, `coral`,
+  `rose`, `violet`, `cyan`, `green`). *Decided — step 2:* it is stored with the label.
+  *Built today:* it is not stored: the interface gives an identity the colour of its
+  position in the list, so it changes when the order does.
 - An identity has no username to sign in with, and no DID.
 - **Archetypes** only pre-fill a label when an identity is created. They belong to the
   interface: the server receives the values and knows no archetype. An identity does not
@@ -138,6 +143,61 @@ registration, set by the administrator; a request cannot change it.
 **An application cannot tell a refusal from an absence.** An attribute the person declined
 and one the identity does not have are both simply not in the answer.
 
+### Multi-identity services
+
+**Status:** decided — step 2.
+
+Some services work across a person's identities: one place for the messages of several chat
+accounts, one per identity; a podcast player that keeps one sync account per identity and
+shares what was played. Without help from brig·id such a service would have to run its own
+accounts and ask the person which identities are theirs: an identity system of its own. So
+an application is in one of two modes.
+
+| | **Normal** | **Multi-identity** |
+| --- | --- | --- |
+| Is | Any application. The default | An application that declares it, and that the server allows (below) |
+| The person chooses | One identity | The identities to show it together, each ticked explicitly (§5) |
+| It receives | The identity's VSID and the accepted attributes | A **projection**: its own identifier, and for each identity of it the VSID, the name, icon and colour, and the accepted attributes |
+| Label | Never | Name, icon and colour; never the description |
+
+- **A projection belongs to one service.** It is made when the person connects that service
+  and ticks identities on its linking page, never in advance, and it is changed for that
+  service only. Two services shown the same identities have two projections and nothing in
+  common.
+- **Its identifier is different at every service**, like a VSID: derived from the
+  projection and the `client_id` ([`protocol.md`](protocol.md) §2). Two services cannot tell
+  from it that they know the same person; the VSIDs of its identities are the ones each
+  identity has at that service.
+- **The appearance can be the service's own.** For one service the person can give an
+  identity another name, icon or colour; elsewhere it stays as it is. What the service
+  receives is that appearance, never the original next to it.
+- **A multi-identity service must work with one identity**: a projection of one is valid.
+- **What it reveals is said where it happens.** A projection tells the service that its
+  identities are one person. The linking page says so before the person continues, and the
+  page that changes a projection says it again for an identity added.
+- Inside the service, keeping the identities apart is the service's own work; brig·id
+  cannot check it.
+
+**Which services may ask.** Showing several identities together is what brig·id otherwise
+prevents, so a server offers it only to the services its operator allows: one setting,
+**off**, **approved services**, or **all services**. With "approved", the operator accepts
+each service by its `client_id`, and may follow the lists the project publishes to do it
+for them ([`security-model.md`](security-model.md) §8). The installation asks which; a
+server where nobody answered treats it as off, and its administration page and its start
+log say how to choose. A service that is not allowed is a normal application: it receives
+one identity.
+
+**Changes after the sign-in.** The person can add an identity, remove one, change an
+appearance or withdraw the whole projection from brig·id (§5). The service learns it at its
+next sign-in. *Open:* telling the service at once, by a signed event sent to an address it
+declares (OpenID Back-Channel Logout 1.0 and the Shared Signals Framework are candidates,
+not studied yet).
+
+**A management link.** *Decided — step 2.* An application can declare the address of its own
+settings; the page of the identity, and the page of a projection, show it next to the
+application. brig·id holds the identities; the application's settings stay the
+application's.
+
 ---
 
 ## 5. The linking page
@@ -181,6 +241,39 @@ steps on the same page.
 that decides what is sent), `brigid-store` (table `grants`); the interface's `/continue/`
 and `/identities/details/`. *Verify:* the end-to-end suites of the interface
 (`e2e/attributes.spec.ts`) and of the demonstration site.
+
+### Several identities for one service
+
+**Status:** decided — step 2.
+
+For a multi-identity service (§4) the same page lets the person tick several identities.
+
+- **None is ticked for the person**, as in the normal mode. Each identity shown together is
+  a gesture of its own.
+- For each ticked identity, the attributes are asked and settled as above, identity by
+  identity.
+- Before the button, the page says plainly that the service will know these identities are
+  the same person, and shows the name, icon and colour each one will have there.
+- The button names the number of identities; the second one refuses, as in the normal mode.
+- A later sign-in shows the projection as it is, and lets the person tick or untick
+  identities; one identity left unticked is removed from the projection.
+
+**The page of a projection**, in the account, holds what was decided for one service: its
+name, its address and since when; the identities associated, each with a switch; and, for
+each one, its appearance there. Personalising an identity opens its name, icon and colour
+for that service, next to a preview of what the service sees, with a button that takes the
+identity back as it is in brig·id. One save changes that service, and only that one: a
+projection is never edited for several services at once. Adding an identity says, before
+the save, that the service will know it is the same person.
+
+**Where projections are listed:** under the identities, one card per multi-identity
+service, with the identities it sees. A card of an identity says how many services see it
+together with others. A service that sees one identity stays on that identity's page.
+
+Withdrawing a projection removes everything recorded for that service, as withdrawing an
+application does. A projection made again later has a new identifier; its identities keep
+theirs, so the service recognises them if they come back
+([`protocol.md`](protocol.md) §2).
 
 ---
 
@@ -325,6 +418,10 @@ ending one's other sessions.
   Change what an application may ask for, or remove it.
 - **Set the sign-up policy** and make invitations (below).
 - **Set the limits** (below).
+- *Decided — step 2:* **say which services may show several identities** (§4): off, approved
+  services, or all; approve or refuse a service by its `client_id`; and choose how the
+  server follows the project's lists ([`security-model.md`](security-model.md) §8). Like
+  the sign-up policy, it is in the database, and a change is recorded in the log.
 - **Every change requires a passkey ceremony done in the session five minutes ago at most**
   (a server setting). Past it, the server refuses the change and the interface asks for
   the passkey, then sends the change again. Reading asks for nothing more than the session.
@@ -429,6 +526,11 @@ to that server, which authenticates them.
   itself ([`protocol.md`](protocol.md) §6) asks the person for their server's domain and
   knows them by that server and their identifier together, so that no server can speak for
   the people of another ([`security-model.md`](security-model.md) §8).
+- **A projection holds identities of one server.** *Decided.* A multi-identity service (§4)
+  is used with one server, which the person chooses when they sign in: their own, the
+  official one, or another. The service may propose a few servers first, and must let the
+  person name any other. Identities of two servers are never put in one projection: that
+  would be the link the point above excludes.
 - **"The brig·id network."** *Open.* The idea of servers connected to a network (a directory
   to choose one's server, a federation, or both) has no definition yet; nor has the way a
   domain announces where its server is. Whatever it becomes must hold with the second point.
@@ -436,6 +538,21 @@ to that server, which authenticates them.
 ---
 
 ## 9. After v1
+
+**What brig·id leaves to applications.** *Decided.* brig·id holds identities: the account,
+the identities, what is shared, and the projections that show several of them together. An
+application keeps its own state, and holds its own connections to outside providers (a
+service that uses a GitHub or YouTube token at night holds it anyway, and registers once
+with each provider). Two designs are kept in reserve, each built only when its trigger
+comes:
+
+- **A vault**: a small encrypted store per identity and per application, unreadable to the
+  server, for applications that have no server of their own. Trigger: the first such
+  application that wants to rely on brig·id (brig-id/spec#54).
+- **Connections shared between applications** (a provider token issued per application and
+  relayed without being kept, a proxy, a GitHub App). Trigger: two unrelated applications
+  that want the same connection; then as a separate program next to the server
+  (brig-id/spec#55).
 
 Decided as subjects, each needing its own design before anything is built:
 
