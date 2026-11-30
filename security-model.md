@@ -575,11 +575,11 @@ about an entity:
   service is named by its **exact `client_id`**, so a look-alike address gains nothing.
   When the lists cannot be read, the server keeps its last valid copy and goes on working.
 
-  **The file.** *Decided — step 2.* The lists live in the public repository `brig-id/lists`;
+  **The file.** *Decided — step 2.* The lists live in the public repository `brig-id/waymarks`;
   each entry names the service's `client_id`, its name, the criterion it meets with a link
   to the evidence, a contact and a date. Publishing is a workflow started by hand that only
   an owner of the organisation can approve; it signs `multi-identity.json` into
-  `https://brig-id.github.io/lists/multi-identity.jws`, a compact JWS, `EdDSA` (Ed25519),
+  `https://brig-id.github.io/waymarks/multi-identity.jws`, a compact JWS, `EdDSA` (Ed25519),
   `typ` `brigid-list+jws`, whose payload holds `list` (`multi-identity`), `version`,
   `issued_at`, `allow` and `block`. Merging an entry publishes nothing.
 
