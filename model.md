@@ -420,7 +420,9 @@ ending one's other sessions.
 - **Set the limits** (below).
 - *Decided — step 2:* **say which services may show several identities** (§4): off, approved
   services, or all; approve or refuse a service by its `client_id`; and choose how the
-  server follows the project's lists ([`security-model.md`](security-model.md) §8). Like
+  server follows the project's lists ([`security-model.md`](security-model.md) §8):
+  automatic, suggestions or ignored (`seedling multi-identity --lists <mode>` on the
+  machine). A new server ignores them until its operator chooses. Like
   the sign-up policy, it is in the database, and a change is recorded in the log.
 - **Every change requires a passkey ceremony done in the session five minutes ago at most**
   (a server setting). Past it, the server refuses the change and the interface asks for

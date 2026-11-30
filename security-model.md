@@ -575,6 +575,29 @@ about an entity:
   service is named by its **exact `client_id`**, so a look-alike address gains nothing.
   When the lists cannot be read, the server keeps its last valid copy and goes on working.
 
+  **The file.** *Decided — step 2.* The lists live in the public repository `brig-id/lists`;
+  each entry names the service's `client_id`, its name, the criterion it meets with a link
+  to the evidence, a contact and a date. Publishing is a workflow started by hand that only
+  an owner of the organisation can approve; it signs `multi-identity.json` into
+  `https://brig-id.github.io/lists/multi-identity.jws`, a compact JWS, `EdDSA` (Ed25519),
+  `typ` `brigid-list+jws`, whose payload holds `list` (`multi-identity`), `version`,
+  `issued_at`, `allow` and `block`. Merging an entry publishes nothing.
+
+  - **The keys** a server accepts are in its code, by `kid` (today `lists-2026-11`). A new
+    key comes with a release of the server, before the lists are signed with it.
+  - **Reading.** Outside the mode *ignored*, the server reads the file at its start and
+    every six hours, with the rules of client documents (`https` only, no special-use
+    address, no redirect, at most 256 KiB, ten seconds). The address is a setting, so that
+    an operator can follow a copy, or lists of their own signed with the same format.
+  - **Order.** A file whose `version` is not above the one held is ignored: an old file
+    served again cannot undo a block. One that does not verify is ignored and logged.
+  - **What it does.** *Automatic*: a service on the allow list is approved and one on the
+    block list refused, unless the operator decided otherwise about it; a service that
+    leaves a list leaves with it. *Suggestions*: the administration shows each service of
+    the lists the operator has not decided about, with the list it is on and its reason,
+    and the operator accepts or refuses it. The decisions taken from the lists are
+    recorded in the log like the operator's own, with the list's version.
+
 Following a list is always the operator's or the relying party's choice, never a default
 that a server cannot leave: the project must not become the place every server depends on.
 Each list must say why an entry is there, and how to dispute it.
