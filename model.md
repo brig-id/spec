@@ -551,6 +551,17 @@ comes:
 - **A vault**: a small encrypted store per identity and per application, unreadable to the
   server, for applications that have no server of their own. Trigger: the first such
   application that wants to rely on brig·id (brig-id/spec#54).
+
+  *Proposed — for the owner's review:* an application with servers of its own can need
+  the vault's **keys** without its storage. Lévrier's browser sync is the first: it signs
+  in with brig·id only, with no password or passkey of its own, and keeps its data
+  encrypted end to end on its servers, so it needs a key that only the person's browsers
+  can obtain, unlocked by signing in to brig·id. The keys would be the vault's: one per
+  identity and per application, and for a multi-identity application one more for the
+  group of identities it is shown, created in the person's browser and handed to the
+  application encrypted for its public key at linking, as Firefox Accounts scoped keys
+  are. The keys and their delivery would then come before the storage, which waits for
+  its own trigger.
 - **Connections shared between applications** (a provider token issued per application and
   relayed without being kept, a proxy, a GitHub App). Trigger: two unrelated applications
   that want the same connection; then as a separate program next to the server
