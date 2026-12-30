@@ -70,11 +70,10 @@ Out of scope: the operating system and the network of whoever runs it.
 
 ## Funding
 
-The project has no revenue and cannot pay for an audit. A grant request to NLnet (Restack
-fund, January 2027 call) includes a security audit through NLnet's own programme; `[state
-the outcome when known]`. We ask OSTIF whether a sponsored audit, or a co-funded one that
-complements NLnet's, is conceivable for a project at this stage, and what would have to be
-true first.
+The project has no revenue and cannot pay for an audit. `[If a grant request was sent to
+NLnet (Restack fund), say so and state its outcome when known: its programme can include a
+security audit.]` We ask OSTIF whether a sponsored audit, or a co-funded one, is
+conceivable for a project at this stage, and what would have to be true first.
 
 ## What we commit to
 
