@@ -36,7 +36,7 @@ about a running server.
 | [`forest.md`](forest.md) | The design of the largest edition: several nodes on PostgreSQL |
 | [`operations.md`](operations.md) | Keys, rotation, incidents, deployment, releases |
 | [`audit-checklist.md`](audit-checklist.md) | What an auditor is asked to check |
-| [`audit/`](audit/README.md) | How the audit is to be funded, and the drafts of the requests |
+| [`audit/`](audit/README.md) | How the audit is to be funded, and the rules of the requests |
 
 The order of work is not here: it is tracked as issues, in the
 [roadmap](https://github.com/brig-id/roots/issues/25).
