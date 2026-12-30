@@ -203,14 +203,38 @@ application's.
 ## 5. The linking page
 
 **Status:** built: the choice of the identity (step 1) and attributes (step 2, core#91,
-app#55), in the form below since app#108.
+app#55), in the form below since app#108; the identities already met, core#160 and
+app#118.
 
-When an application sends a person to brig·id, one page links an identity to it, in two
-steps on the same page.
+When an application sends a person to brig·id, there are two cases.
+
+**The application already met an identity of the account.** The page suggests it first, with
+the date it was last used there: someone who created an account for one site and comes back
+months later does not have to remember which identity it was.
+
+- **One gesture continues with it, as the last time.** There is no second step: the
+  application receives what the person accepted before, with the values they accepted, and
+  the page names those attributes next to the button. The server enforces it: it sends
+  nothing the person did not already accept.
+- **If something is not settled, the same gesture shows it first**: an attribute asked for
+  that never was, or a value that changed since. The page says so before the gesture, then
+  opens the second step below.
+- A link beside it opens the second step to change what is shared.
+- Several identities already met are all suggested, the latest first.
+- The other identities stay below. Picking one is the case that follows; the page then
+  says, without stopping the person, that the application knows them with the first
+  identity and that they will be a new person there with this one, and offers to go back
+  to it.
+- Nothing is suggested before the passkey: whoever holds the device would otherwise read
+  which identity goes to which application. Nothing more is sent to the application.
+- Withdrawing everything an application received (below) forgets the link: the identity is
+  no longer suggested there.
+
+**The application meets the identity for the first time.** The page links them in two steps.
 
 - **First the identity, and nothing else.** The page shows the application's name and the
-  account's identities. **None is chosen for the person**: not the one last presented to
-  that application, not the only one the account has. Nothing an identity holds is shown
+  account's identities. **None is chosen for the person**, not even the only one the
+  account has: a suggestion is still a gesture to make. Nothing an identity holds is shown
   before the person picks it; they can go back and pick another.
 - **Then what that identity would give**, each attribute **with the value that would be
   sent**, in two groups:
@@ -227,9 +251,9 @@ steps on the same page.
   application alone.
 - What was decided is remembered per identity and per application, **with the value**: the
   person accepted a value, not a field name. At a later request an optional attribute they
-  refused stays off; everything else is shown again, with today's value, before it is sent.
-- The page is shown at every sign-in that allows one, as it already was for the choice of
-  the identity. A request that asked for no page at all succeeds only when everything asked
+  refused stays off, and a value is shown again before it is sent only if it changed.
+- The page is shown at every sign-in that allows one: the choice of the identity is always
+  a gesture. A request that asked for no page at all succeeds only when everything asked
   is already settled: accepted with today's value, or optional and refused or absent.
 - From the identity's page the person sees, per application, what was shared and when, and
   can withdraw it: one attribute, which is then asked again, or everything, which also
@@ -237,10 +261,11 @@ steps on the same page.
   it cannot take back what an application already holds, and the page says so. It does not
   change the identifier either: an application recognises the identity if it comes back.
 
-*Implementation:* `core`, `standing` in `brigid-api/src/routes/authorize.rs` (the one place
+*Implementation:* `core`, `standing` and `approve` in `brigid-api/src/routes/authorize.rs` (the one place
 that decides what is sent), `brigid-store` (table `grants`); the interface's `/continue/`
 and `/identities/details/`. *Verify:* the end-to-end suites of the interface
-(`e2e/attributes.spec.ts`) and of the demonstration site.
+(`e2e/attributes.spec.ts`) and of the demonstration site;
+`a_known_identity_continues_in_one_gesture_and_gives_nothing_new` in `core`.
 
 ### Several identities for one service
 
