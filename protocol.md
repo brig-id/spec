@@ -408,8 +408,9 @@ Same-origin endpoints, called by the linking page ([`model.md`](model.md) §5):
 
 | Endpoint | Effect |
 |---|---|
-| `GET /auth/authorize/{request}` | The relying party's registered name; whether a passkey ceremony is needed; the account's identities, with their attributes, and the one last presented to this relying party; the attributes asked for, each required or optional; per identity, what was already decided about them |
+| `GET /auth/authorize/{request}` | The relying party's registered name; whether a passkey ceremony is needed; the account's identities, with their attributes, and the one last presented to this relying party; the attributes asked for, each required or optional; per identity, what was already decided about them; `known`, the identities this relying party already met, the latest first, each with the date and `settled`: whether everything asked for is already decided with today's values (empty for a multi-identity service) |
 | `POST …/approve { identity_id, attributes }` | Issues a code for that identity and remembers the choice for this relying party. `attributes` names what the person accepts, of what was asked; the rest of it is refused. A required attribute refused is `409` and the request stays. Requires the session, and an identity of the session's account |
+| `POST …/approve { identity_id, as_before: true }` | The same, for an identity in `known`, in one gesture: what was accepted before is sent, and nothing new is decided. `409`, and the request stays, if the relying party never met this identity or something asked for is not settled; `400` with `attributes` or for a multi-identity service |
 | `POST …/deny` | Returns the relying party's address with `access_denied` |
 | `POST …/silent` | For `prompt=none`: a code if a session is live, an identity was already chosen and every attribute asked for is settled; else `login_required`, `interaction_required` or `consent_required` |
 
